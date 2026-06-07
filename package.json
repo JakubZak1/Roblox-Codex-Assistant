@@ -1,0 +1,30 @@
+{
+  "name": "roblox-codex-assistant",
+  "version": "0.1.0",
+  "description": "A local-first Codex CLI assistant for Rojo-based Roblox projects.",
+  "license": "MIT",
+  "bin": {
+    "roblox-codex-assistant": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "roblox-plugin"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "commander": "^14.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
