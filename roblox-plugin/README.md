@@ -1,13 +1,26 @@
-# Roblox Studio Plugin Scaffold
+# Roblox Studio Plugin
 
-`plugin.lua` creates a toolbar button and a small dock widget with a prompt box.
-The **Send to Local Assistant** button currently shows CLI instructions only.
+The modular Studio-first alpha client lives in `src/` and is built with Rojo.
+It pairs with `roblox-codex-assistant serve`, starts
+plan/generate/fix/explain-file/explain-feature operations, displays focused
+context and operation phases, reviews diffs per file, handles curated
+dependency approvals, and exposes history plus accept/revert/cancel actions.
 
-A future version will connect this panel to a local-only backend that can:
+## Usage
 
-1. Receive a prompt from Studio.
-2. Ask the CLI to scan the matching Rojo project.
-3. Run Codex locally.
-4. Return a diff for explicit review and approval.
+1. Enable **Allow HTTP Requests** in Roblox Studio for the development place.
+2. Start `roblox-codex-assistant serve` in the matching Rojo project.
+3. Build and install the managed plugin:
 
-No localhost communication or remote HTTP behavior is implemented in this MVP.
+```powershell
+npm run plugin:build
+roblox-codex-assistant plugin install
+```
+
+4. Open the plugin in Studio.
+5. Enter the six-digit pairing code printed by the CLI.
+6. Start an operation and review its result before accepting it.
+
+The backend listens only on `127.0.0.1`. The plugin never invokes Codex itself
+and never edits the Roblox DataModel directly; accepted filesystem changes are
+synchronized through Rojo.

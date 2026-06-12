@@ -1,6 +1,6 @@
 {
   "name": "roblox-codex-assistant",
-  "version": "0.1.0",
+  "version": "1.1.0-alpha.1",
   "description": "A local-first Codex CLI assistant for Rojo-based Roblox projects.",
   "license": "MIT",
   "bin": {
@@ -9,20 +9,31 @@
   "files": [
     "dist",
     "README.md",
-    "roblox-plugin"
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "roblox-plugin",
+    "config.schema.json",
+    "scripts"
   ],
   "scripts": {
     "build": "tsc",
     "dev": "tsx src/index.ts",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "plugin:build": "powershell -ExecutionPolicy Bypass -File scripts/build-plugin.ps1",
+    "package:windows": "powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1"
   },
   "dependencies": {
-    "commander": "^14.0.1"
+    "commander": "^14.0.1",
+    "smol-toml": "^1.3.4"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
   },
   "engines": {
     "node": ">=20"

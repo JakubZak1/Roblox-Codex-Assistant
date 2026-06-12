@@ -2,6 +2,8 @@ node_modules/
 dist/
 build/
 coverage/
+release/
+roblox-plugin/*.rbxm
 *.log
 .DS_Store
 .env
