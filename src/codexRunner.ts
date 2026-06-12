@@ -1,6 +1,6 @@
 import { CodexRunnerOptions, CodexRunOptions, CodexRunResult } from "./types";
 import { logger } from "./utils/logger";
-import { runStreamingCommand } from "./utils/shell";
+import { runCommand } from "./utils/shell";
 
 export class CodexRunner {
   private readonly command: string;
@@ -15,7 +15,7 @@ export class CodexRunner {
     if (options.dryRun) {
       logger.heading("Dry-run Codex prompt");
       console.log(prompt);
-      return { exitCode: 0, invoked: false };
+      return { exitCode: 0, invoked: false, cancelled: false, stdout: prompt, stderr: "" };
     }
 
     const sandbox = options.readOnly ? "read-only" : "workspace-write";
@@ -28,8 +28,13 @@ export class CodexRunner {
     ];
 
     logger.info(`Running ${this.command} with the ${sandbox} sandbox...`);
-    const exitCode = await runStreamingCommand(this.command, args, options.cwd, prompt);
-    return { exitCode, invoked: true };
+    const result = await runCommand(this.command, args, {
+      cwd: options.cwd,
+      input: prompt,
+      signal: options.signal,
+      streamOutput: options.streamOutput,
+    });
+    return { ...result, invoked: true };
   }
 }
 

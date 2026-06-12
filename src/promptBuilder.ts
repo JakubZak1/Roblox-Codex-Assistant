@@ -1,4 +1,4 @@
-import { AssistantTask, RojoProjectInfo } from "./types";
+import { AssistantConfig, AssistantTask, RojoProjectInfo } from "./types";
 
 const ROBLOX_RULES = `You are a Roblox Studio Luau coding assistant working in a Rojo project.
 
@@ -10,7 +10,7 @@ Rules:
 - Use RemoteEvents for client-server communication when needed.
 - Validate all client requests on the server.
 - Do not invent Roblox APIs.
-- Do not use external dependencies.
+- Do not add or install external dependencies yourself. Use only dependencies already present in the project or explicitly approved by the user.
 - Do not use loadstring.
 - Do not insert require calls with numeric asset IDs.
 - Do not use HttpService or MarketplaceService unless the user's request clearly requires it.
@@ -23,13 +23,19 @@ Rules:
 - After editing, summarize changed files and important implementation decisions.`;
 
 export class PromptBuilder {
-  buildEditPrompt(task: Exclude<AssistantTask, "explain">, request: string, project: RojoProjectInfo): string {
+  buildEditPrompt(
+    task: Extract<AssistantTask, "generate" | "fix">,
+    request: string,
+    project: RojoProjectInfo,
+    config?: AssistantConfig,
+  ): string {
     const taskInstructions =
       task === "generate"
         ? `Implement the following feature request in the existing project:\n${request}`
         : `Debug and fix the following reported problem. Locate the most likely files, identify the root cause, and make the smallest reliable fix:\n${request}`;
 
-    return `${ROBLOX_RULES}
+    const allowedSources = config?.sourceDirectories.join(", ") ?? "src/";
+    return `${ROBLOX_RULES.replace("Edit only files inside src/.", `Edit only files inside: ${allowedSources}.`)}
 
 Task:
 ${taskInstructions}
@@ -38,6 +44,21 @@ Before editing:
 - Inspect the existing project structure and follow its conventions.
 - Keep the change focused on the request.
 - Do not run or invoke another Codex process.
+
+Project context:
+${project.summary}`;
+  }
+
+  buildPlanPrompt(request: string, project: RojoProjectInfo): string {
+    return `${ROBLOX_RULES}
+
+This is a planning-only task.
+- Do not modify, create, move, or delete files.
+- Produce a concise implementation plan with Roblox client/server responsibilities.
+- Name the likely files to change and the validation steps to run.
+
+Request:
+${request}
 
 Project context:
 ${project.summary}`;
@@ -59,6 +80,23 @@ ${content}
 \`\`\`
 
 Compact project context:
+${project.summary}`;
+  }
+
+  buildExplainFeaturePrompt(request: string, project: RojoProjectInfo): string {
+    return `${ROBLOX_RULES}
+
+This is a feature-explanation-only task.
+- Do not modify, create, move, or delete any files.
+- Explain how the requested existing feature works across all related files.
+- Describe client/server responsibilities, module dependencies, RemoteEvents, and data flow.
+- Call out security risks, likely bugs, and important assumptions.
+- Start with a short plain-language overview, then list the related files and their roles.
+
+Feature to explain:
+${request}
+
+Selected project context:
 ${project.summary}`;
   }
 }

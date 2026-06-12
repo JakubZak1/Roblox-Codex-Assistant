@@ -1,6 +1,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { DEFAULT_CONFIG } from "./configService";
 import {
+  AssistantConfig,
   ImportantFolder,
   ProjectFileSummary,
   RojoProjectInfo,
@@ -29,9 +31,11 @@ const MAX_FILE_PREVIEW_BYTES = 1_500;
 const MAX_PREVIEW_SOURCE_FILE_BYTES = 128_000;
 const MAX_TOTAL_PREVIEW_CHARS = 24_000;
 const MAX_PROJECT_FILE_CHARS = 6_000;
+const MAX_SUMMARY_CHARS = 40_000;
 
 export class ProjectScanner {
-  async scan(root: string): Promise<RojoProjectInfo> {
+  async scan(root: string, config?: AssistantConfig): Promise<RojoProjectInfo> {
+    const effectiveConfig = config ?? DEFAULT_CONFIG;
     const projectFilePath = path.join(root, "default.project.json");
     const warnings: string[] = [];
     let projectFilePreview: string | undefined;
@@ -50,7 +54,16 @@ export class ProjectScanner {
       }
     }
 
-    const files = await this.scanSourceFiles(path.join(root, "src"), root, warnings);
+    const files: ProjectFileSummary[] = [];
+    for (const sourceDirectory of effectiveConfig.sourceDirectories) {
+      files.push(...await this.scanSourceFiles(
+        path.join(root, sourceDirectory),
+        root,
+        warnings,
+        new Set(effectiveConfig.allowedExtensions),
+        new Set(effectiveConfig.ignoredPaths),
+      ));
+    }
     const importantFolders = this.detectImportantFolders(files, projectFilePreview ?? "");
     const summary = this.buildSummary(files, importantFolders, projectFilePreview);
 
@@ -70,6 +83,8 @@ export class ProjectScanner {
     srcPath: string,
     root: string,
     warnings: string[],
+    allowedExtensions: Set<string>,
+    ignoredPaths: Set<string>,
   ): Promise<ProjectFileSummary[]> {
     const files: ProjectFileSummary[] = [];
     let totalPreviewChars = 0;
@@ -101,11 +116,15 @@ export class ProjectScanner {
         }
 
         const absolutePath = path.join(directory, entry.name);
+        const relative = relativePath(root, absolutePath);
+        if ([...ignoredPaths].some((ignored) => relative === ignored || relative.startsWith(`${ignored}/`))) {
+          continue;
+        }
         if (entry.isDirectory()) {
           await visit(absolutePath);
           continue;
         }
-        if (!entry.isFile() || !USEFUL_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+        if (!entry.isFile() || !allowedExtensions.has(path.extname(entry.name).toLowerCase())) {
           continue;
         }
 
@@ -183,7 +202,7 @@ export class ProjectScanner {
       }
     }
 
-    return lines.join("\n");
+    return truncate(lines.join("\n"), MAX_SUMMARY_CHARS);
   }
 }
 

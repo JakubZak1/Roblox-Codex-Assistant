@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/roblox-codex-assistant/roblox-codex-assistant/releases/latest/download/config.schema.json",
+  "title": "Roblox Codex Assistant configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "sourceDirectories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "ignoredPaths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "allowedExtensions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^\\.[A-Za-z0-9]+$" }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rojoBuild": { "$ref": "#/$defs/requirement" },
+        "selene": { "$ref": "#/$defs/requirement" },
+        "stylua": { "$ref": "#/$defs/requirement" }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxDeletedFiles": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "warnOnHttpService": { "type": "boolean" },
+        "warnOnMarketplaceService": { "type": "boolean" }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wally": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "requirement": {
+      "enum": ["required", "optional", "disabled"]
+    }
+  }
+}

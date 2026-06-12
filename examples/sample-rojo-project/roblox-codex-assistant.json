@@ -1,0 +1,21 @@
+{
+  "$schema": "../../config.schema.json",
+  "sourceDirectories": ["src"],
+  "ignoredPaths": ["src/Vendor"],
+  "allowedExtensions": [".lua", ".luau", ".json", ".toml", ".md"],
+  "validation": {
+    "rojoBuild": "optional",
+    "selene": "optional",
+    "stylua": "optional"
+  },
+  "safety": {
+    "maxDeletedFiles": 4,
+    "warnOnHttpService": true,
+    "warnOnMarketplaceService": true
+  },
+  "dependencies": {
+    "wally": {
+      "enabled": true
+    }
+  }
+}
